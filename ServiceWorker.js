@@ -1,5 +1,5 @@
-const releaseId = "20261008131031";
-const cacheName = "DefaultCompany-METAFAIR-0.1.0-20261008131031";
+const releaseId = "20261016101959";
+const cacheName = "DefaultCompany-METAFAIR-0.1.0-20261016101959";
 const contentToCache = [
   "Build/fair.loader.js",
   "TemplateData/style.css"

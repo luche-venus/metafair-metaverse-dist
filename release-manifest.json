@@ -1,11 +1,11 @@
 {
   "environment": "production",
-  "releaseId": "20261008131031",
-  "sourceCommit": "b484bda7de252442f660055775732703fad0ff22",
+  "releaseId": "20261016101959",
+  "sourceCommit": "8420542c00f9b33249386fdc44145984eee78ee0",
   "sourceDirty": false,
   "sourceAssetIntegrityVerified": true,
   "addressablesBaseUrl": "https://metafair.5000years.io/Addressables/WebGL",
   "catalogHash": "catalog_0.1.0.hash",
   "bundleCount": 181,
-  "bundleBytes": 278677457
+  "bundleBytes": 278678109
 }
