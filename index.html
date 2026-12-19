@@ -25,7 +25,7 @@
     <script>
       window.addEventListener("load", function () {
         if ("serviceWorker" in navigator) {
-          navigator.serviceWorker.register("ServiceWorker.js?v=20261016101959");
+          navigator.serviceWorker.register("ServiceWorker.js?v=20261016101959-cdn1");
         }
       });
 
@@ -123,12 +123,67 @@
         });
       }
 
-      var buildUrl = "Build";
+      // Direct Pinata CDN delivery (zero origin bandwidth, zero 302 waterfall).
+      // config.json stays same-origin to satisfy RuntimeAppConfig origin validation.
+      (function () {
+        var ADDRESSABLES_CDN = "https://piloteo.mypinata.cloud/ipfs/QmWAWrVGaH3TxqsqwwgmyoRVygaHx4RBPfQvQ9i2g4YCdm/WebGL/";
+        var STREAMING_AA_CDN = "https://piloteo.mypinata.cloud/ipfs/QmQavE1mULx2eLRwYhLjGHCzjkVgv3U1K5aMUkiirnnSKi/";
+        var REWRITE_HOSTS = /^(?:metaverse\.metafair\.passdao\.org|metafair\.5000years\.io)$/i;
+        function rewriteCdnUrl(input) {
+          if (typeof input !== "string" || !input) return input;
+          try {
+            var resolved = new URL(input, window.location.href);
+            if (!REWRITE_HOSTS.test(resolved.hostname) && resolved.origin !== window.location.origin) {
+              return input;
+            }
+            var p = resolved.pathname;
+            var idx = p.indexOf("/Addressables/WebGL/");
+            if (idx >= 0) {
+              return ADDRESSABLES_CDN + p.slice(idx + "/Addressables/WebGL/".length) + resolved.search;
+            }
+            var sidx = p.indexOf("/StreamingAssets/aa/");
+            if (sidx >= 0) {
+              return STREAMING_AA_CDN + p.slice(sidx + "/StreamingAssets/aa/".length) + resolved.search;
+            }
+          } catch (e) {}
+          return input;
+        }
+        window.__metafairRewriteCdnUrl = rewriteCdnUrl;
+        if (typeof window.fetch === "function") {
+          var origFetch = window.fetch;
+          window.fetch = function (resource, init) {
+            if (typeof resource === "string") {
+              resource = rewriteCdnUrl(resource);
+            } else if (resource && typeof URL !== "undefined" && resource instanceof URL) {
+              var nextHref = rewriteCdnUrl(resource.href);
+              if (nextHref !== resource.href) resource = nextHref;
+            } else if (resource && typeof Request !== "undefined" && resource instanceof Request) {
+              var nextUrl = rewriteCdnUrl(resource.url);
+              if (nextUrl !== resource.url) resource = new Request(nextUrl, resource);
+            }
+            return origFetch.call(this, resource, init);
+          };
+        }
+        if (typeof XMLHttpRequest !== "undefined" && XMLHttpRequest.prototype && XMLHttpRequest.prototype.open) {
+          var origOpen = XMLHttpRequest.prototype.open;
+          XMLHttpRequest.prototype.open = function (method, url) {
+            var args = Array.prototype.slice.call(arguments);
+            if (typeof url === "string") {
+              args[1] = rewriteCdnUrl(url);
+            } else if (url && typeof URL !== "undefined" && url instanceof URL) {
+              args[1] = rewriteCdnUrl(url.href);
+            }
+            return origOpen.apply(this, args);
+          };
+        }
+      })();
+
+      var buildUrl = "https://piloteo.mypinata.cloud/ipfs/QmTwaHMkqHTWbtFBM9huRRJfCSbSpRF6jnCStsPejBQqQE";
       var loaderUrl = buildUrl + "/fair.loader.js?v=20261016101959";
       var config = {
-        dataUrl: buildUrl + "/fair.data.br?v=20261016101959",
-        frameworkUrl: buildUrl + "/fair.framework.js.br?v=20261016101959",
-        codeUrl: buildUrl + "/fair.wasm.br?v=20261016101959",
+        dataUrl: buildUrl + "/fair.data?v=20261016101959",
+        frameworkUrl: buildUrl + "/fair.framework.js?v=20261016101959",
+        codeUrl: buildUrl + "/fair.wasm?v=20261016101959",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "METAFAIR",

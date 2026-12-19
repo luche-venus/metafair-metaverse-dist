@@ -1,5 +1,5 @@
 const releaseId = "20261016101959";
-const cacheName = "DefaultCompany-METAFAIR-0.1.0-20261016101959";
+const cacheName = "DefaultCompany-METAFAIR-0.1.0-20261016101959-cdn1";
 const contentToCache = [
   "Build/fair.loader.js",
   "TemplateData/style.css"
@@ -20,8 +20,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
   event.respondWith((async () => {
-    const url = new URL(event.request.url);
+    const url = reqUrl;
     const isDynamic = event.request.mode === 'navigate' ||
       /(?:^|\/)(?:config\.json|ServiceWorker\.js)$/.test(url.pathname) ||
       /(?:Addressables|AssetBundles)\//.test(url.pathname);
